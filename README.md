@@ -11,6 +11,7 @@
 ### Task & Model
 
 - LLM
+  - 2026-12 / [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B), [开始📝](practice/Qwen4-35B-A3B/README.md)
   - 2026-11 / [WeVisOne-VL](https://github.com/Tencent/WeVisOne-VL), [开始📝](practice/WeVisOne-VL/README.md)
   - 2026-06 / [Falcon Perception](https://github.com/tiiuae/falcon-perception), [开始📝](practice/Falcon-Perception/README.md)
   - 2026-04 / [Rex-Omni](https://github.com/IDEA-Research/Rex-Omni), [开始📝](practice/Rex-Omni/README.md)
