@@ -1,0 +1,47 @@
+diff --git a/api.py b/api.py
+index 58ad108..4aaa352 100644
+--- a/api.py
++++ b/api.py
+@@ -28,7 +28,7 @@ class Language(str, Enum):
+     nospeech = "nospeech"
+ 
+ 
+-model_dir = "iic/SenseVoiceSmall"
++model_dir = "pretrained_models/SenseVoiceSmall"
+ m, kwargs = SenseVoiceSmall.from_pretrained(
+     model=model_dir, device=resolve_sensevoice_device()
+ )
+@@ -122,7 +122,32 @@ async def turn_audio_to_text(
+     return {"result": res[0]}
+ 
+ 
++@app.post("/v1/audio/transcriptions")
++async def openai_transcriptions(
++    file: Annotated[UploadFile, File(description="audio file to transcribe")],
++    language: str = Form("auto"),
++):
++    """OpenAI Audio API compatible: returns {"text": ...}"""
++    audio, audio_fs = _decode_upload(await file.read())
++    if audio_fs != TARGET_FS:
++        resampler = torchaudio.transforms.Resample(orig_freq=audio_fs, new_freq=TARGET_FS)
++        audio = resampler(audio)
++    audio = audio.mean(0)
++    res = m.inference(
++        data_in=[audio],
++        language=language if language else "auto",
++        use_itn=True,
++        ban_emo_unk=False,
++        key=[file.filename],
++        fs=TARGET_FS,
++        **kwargs,
++    )
++    text = rich_transcription_postprocess(res[0][0]["text"]) if res and res[0] else ""
++    return {"text": text}
++
++
+ if __name__ == "__main__":
++    import os
+     import uvicorn
+ 
+-    uvicorn.run(app, host="0.0.0.0", port=50000)
++    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("SENSEVOICE_PORT", 50002)))

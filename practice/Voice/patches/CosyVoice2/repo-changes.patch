@@ -1,0 +1,42 @@
+diff --git a/cosyvoice/cli/frontend.py b/cosyvoice/cli/frontend.py
+index 6d397cc..1a7beb8 100644
+--- a/cosyvoice/cli/frontend.py
++++ b/cosyvoice/cli/frontend.py
+@@ -64,10 +64,22 @@ class CosyVoiceFrontEnd:
+             logging.info('use ttsfrd frontend')
+         except:
+             try:
++                from pathlib import Path
+                 from wetext import Normalizer as ZhNormalizer
+                 from wetext import Normalizer as EnNormalizer
+-                self.zh_tn_model = ZhNormalizer(remove_erhua=False)
+-                self.en_tn_model = EnNormalizer()
++                # offline fst paths: snapshot_download hits modelscope API which may require auth
++                repo = Path.home() / '.cache/modelscope/hub/pengzhendong/wetext'
++                self.zh_tn_model = ZhNormalizer(
++                    lang='zh',
++                    tagger_path=f'{repo}/zh/tn/tagger.fst',
++                    verbalizer_path=f'{repo}/zh/tn/verbalizer.fst',
++                    remove_erhua=False,
++                )
++                self.en_tn_model = EnNormalizer(
++                    lang='en',
++                    tagger_path=f'{repo}/en/tn/tagger.fst',
++                    verbalizer_path=f'{repo}/en/tn/verbalizer.fst',
++                )
+                 self.text_frontend = 'wetext'
+                 logging.info('use wetext frontend')
+             except:
+diff --git a/cosyvoice/llm/llm.py b/cosyvoice/llm/llm.py
+index e8e81d9..8b25cfc 100644
+--- a/cosyvoice/llm/llm.py
++++ b/cosyvoice/llm/llm.py
+@@ -226,7 +226,7 @@ class TransformerLM(torch.nn.Module):
+ class Qwen2Encoder(torch.nn.Module):
+     def __init__(self, pretrain_path):
+         super().__init__()
+-        self.model = Qwen2ForCausalLM.from_pretrained(pretrain_path)
++        self.model = Qwen2ForCausalLM.from_pretrained(pretrain_path).float()
+ 
+     def forward(self, xs: torch.Tensor, xs_lens: torch.Tensor):
+         T = xs.size(1)

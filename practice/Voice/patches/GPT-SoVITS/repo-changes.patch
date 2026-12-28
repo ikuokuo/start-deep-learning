@@ -1,0 +1,53 @@
+diff --git a/api_v2.py b/api_v2.py
+index 36891ed..f04aac3 100644
+--- a/api_v2.py
++++ b/api_v2.py
+@@ -750,6 +750,48 @@ async def set_sovits_weights(weights_path: str = None):
+     return JSONResponse(status_code=200, content={"message": "success"})
+ 
+ 
++class SpeechRequest(BaseModel):
++    # OpenAI Audio API compatible request
++    model: str = "gpt-sovits"
++    input: str = None
++    voice: str = "default"
++    response_format: str = "wav"
++    speed: float = 1.0
++    # GPT-SoVITS extensions (no OpenAI equivalent)
++    text_lang: str = "zh"
++    prompt_lang: str = "zh"
++    ref_audio_path: str = None
++    prompt_text: str = ""
++
++
++@APP.post("/v1/audio/speech")
++async def openai_speech_endpoint(request: SpeechRequest):
++    """OpenAI Audio API compatible: POST /v1/audio/speech.
++
++    voice "default" ignores; pass ref via ref_audio_path + prompt_text,
++    or voice "<ref_audio_path>|<prompt_text>".
++    """
++    ref, prompt_text = request.ref_audio_path, request.prompt_text
++    if (not ref or not prompt_text) and request.voice not in ("", "default") and "|" in request.voice:
++        ref, prompt_text = request.voice.split("|", 1)
++    if not ref or not prompt_text:
++        return JSONResponse(
++            status_code=400,
++            content={"message": "ref_audio_path + prompt_text required (or voice '<ref_audio_path>|<prompt_text>')"},
++        )
++    if request.response_format != "wav":
++        return JSONResponse(status_code=400, content={"message": "response_format must be wav"})
++    req = TTS_Request(
++        text=request.input,
++        text_lang=request.text_lang,
++        ref_audio_path=ref,
++        prompt_text=prompt_text,
++        prompt_lang=request.prompt_lang,
++        speed_factor=request.speed,
++    ).dict()
++    return await tts_handle(req, raw_streaming_mode=False)
++
++
+ if __name__ == "__main__":
+     try:
+         if host == "None":  # 在调用时使用 -a None 参数，可以让api监听双栈

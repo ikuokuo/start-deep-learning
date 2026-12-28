@@ -16,6 +16,8 @@
   - 2026-06 / [Falcon Perception](https://github.com/tiiuae/falcon-perception), [开始📝](practice/Falcon-Perception/README.md)
   - 2026-04 / [Rex-Omni](https://github.com/IDEA-Research/Rex-Omni), [开始📝](practice/Rex-Omni/README.md)
   - 2026-02 / [Transformer](https://arxiv.org/abs/1706.03762), [开始📝](practice/Transformer/README.md)
+- Voice
+  - 2026-12 / [SenseVoice](https://github.com/FunAudioLLM/SenseVoice) · [CosyVoice2](https://github.com/FunAudioLLM/CosyVoice) · [GPT-SoVITS](https://github.com/RVC-Boss/GPT-SoVITS), [开始📝](practice/Voice/README.md)
 - YOLO
   - 2026-03 / [YOLO26](https://docs.ultralytics.com/zh/models/yolo26/), [开始📝](practice/YOLO26/README.md)
   - 2026-03 / [YOLO-Master](https://github.com/Tencent/YOLO-Master), [开始📝](practice/YOLO-Master/README.md)
